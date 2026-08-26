@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#040807">
+<meta name="description" content="GHOSTSHOP — loja privada de produtos digitais de segurança. Entrega 100% digital, canal privado, zero rastreamento.">
+<title>GHOSTSHOP // loja privada de produtos digitais</title>
+<style>
+  :root{
+    --bg:#040807; --bg2:#071009; --panel:#081209;
+    --grn:#00ff66; --grn-dim:rgba(0,255,102,.22); --grn-soft:rgba(0,255,102,.55);
+    --cyn:#00e5ff; --red:#ff3b5c;
+    --txt:#c9ffd9; --mut:#5f8a6d;
+    --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--txt);font-family:var(--mono);
+    overflow-x:hidden;line-height:1.55;font-size:15px;
+  }
+  ::selection{background:var(--grn);color:#02150a}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--mono);cursor:pointer}
+  :focus-visible{outline:1px dashed var(--cyn);outline-offset:3px}
+  [hidden]{display:none!important}
+
+  /* ===== fundo: matrix + CRT ===== */
+  #matrix{position:fixed;inset:0;z-index:0;opacity:.22;pointer-events:none}
+  #fx{position:fixed;inset:0;z-index:400;pointer-events:none}
+  .crt{
+    position:fixed;inset:0;z-index:500;pointer-events:none;
+    background:
+      radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%),
+      repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
+    animation:flicker 7s infinite steps(60);
+  }
+  @keyframes flicker{0%,100%{opacity:.9}92%{opacity:.9}93%{opacity:.55}94%{opacity:.9}97%{opacity:.7}98%{opacity:.9}}
+  header,main,footer,.ticker,#view-admin{position:relative;z-index:10}
+
+  /* ===== boot ===== */
+  #boot{
+    position:fixed;inset:0;background:#020403;z-index:9999;
+    padding:14vh 8vw;color:var(--grn);font-size:14px;
+    transition:opacity .7s ease;
+  }
+  #boot.done{opacity:0;pointer-events:none}
+  #boot .line{white-space:pre-wrap}
+  #boot .ok{color:var(--cyn)}
+
+  /* ===== header ===== */
+  header{
+    position:sticky;top:0;z-index:600;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    padding:14px 5vw;background:rgba(4,8,7,.82);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--grn-dim);
+  }
+  .logo{font-size:20px;font-weight:700;letter-spacing:.14em;color:var(--grn);white-space:nowrap}
+  .logo small{color:var(--mut);font-weight:400;letter-spacing:.05em}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav a{
+    padding:6px 12px;font-size:12.5px;letter-spacing:.08em;color:var(--mut);
+    border:1px solid transparent;transition:.2s;
+  }
+  nav a:hover{color:var(--grn);border-color:var(--grn-dim);background:rgba(0,255,102,.06)}
+  #cartBtn{
+    margin-left:8px;background:transparent;color:var(--grn);
+    border:1px solid var(--grn-dim);padding:8px 14px;font-size:12.5px;letter-spacing:.08em;
+    transition:.2s;
+  }
+  #cartBtn:hover{border-color:var(--grn);background:rgba(0,255,102,.08);box-shadow:0 0 18px rgba(0,255,102,.25)}
+  #cartCount{
+    display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;
+    background:var(--grn);color:#02150a;border-radius:2px;font-weight:700;font-size:12px;
+    transition:transform .2s;
+  }
+  #cartCount.pulse{transform:scale(1.35)}
+
+  /* ===== glitch title ===== */
+  .glitch{position:relative;color:var(--grn);text-shadow:0 0 14px rgba(0,255,102,.5)}
+  .glitch::before,.glitch::after{
+    content:attr(data-text);position:absolute;inset:0;overflow:hidden;
+  }
+  .glitch::before{color:var(--cyn);z-index:-1;animation:gl1 3.2s infinite steps(2)}
+  .glitch::after{color:var(--red);z-index:-2;animation:gl2 2.7s infinite steps(2)}
+  @keyframes gl1{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:none}
+    88%{clip-path:inset(10% 0 55% 0);transform:translate(-3px,-2px)}
+    92%{clip-path:inset(60% 0 8% 0);transform:translate(3px,1px)}
+    96%{clip-path:inset(30% 0 40% 0);transform:translate(-2px,2px)}}
+  @keyframes gl2{0%,80%,100%{clip-path:inset(0 0 100% 0);transform:none}
+    82%{clip-path:inset(70% 0 5% 0);transform:translate(3px,2px)}
+    87%{clip-path:inset(15% 0 65% 0);transform:translate(-3px,-1px)}
+    93%{clip-path:inset(45% 0 30% 0);transform:translate(2px,-2px)}}
+
+  /* ===== hero ===== */
+  #hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 5vw 40px;gap:22px}
+  #hero .kicker{color:var(--cyn);font-size:13px;letter-spacing:.28em;text-transform:uppercase}
+  #hero h1{font-size:clamp(44px,10vw,110px);letter-spacing:.06em;line-height:.95}
+  .typed-line{min-height:1.8em;color:var(--txt);font-size:clamp(14px,2.4vw,19px)}
+  .caret{display:inline-block;width:.6em;background:var(--grn);animation:blink 1s steps(1) infinite;color:transparent}
+  @keyframes blink{50%{opacity:0}}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .btn{
+    background:transparent;border:1px solid var(--grn-dim);color:var(--grn);
+    padding:13px 26px;font-size:13px;letter-spacing:.14em;transition:.2s;
+  }
+  .btn:hover{border-color:var(--grn);background:rgba(0,255,102,.1);box-shadow:0 0 24px rgba(0,255,102,.3)}
+  .btn.solid{background:var(--grn);color:#02150a;font-weight:700;border-color:var(--grn)}
+  .btn.solid:hover{background:#3dffa0;box-shadow:0 0 30px rgba(0,255,102,.5)}
+  .hero-terminal{
+    margin-top:14px;width:min(480px,92%);text-align:left;font-size:12.5px;
+    border:1px solid var(--grn-dim);background:rgba(4,12,7,.8);padding:14px 16px;
+    box-shadow:0 0 30px rgba(0,255,102,.08);
+  }
+  .hero-terminal .cmd{color:var(--cyn)}
+  .hero-terminal .out{color:var(--mut)}
+  .hero-terminal .val{color:var(--grn)}
+  .stats{display:flex;gap:0;border:1px solid var(--grn-dim);margin-top:8px;flex-wrap:wrap;justify-content:center}
+  .stats div{padding:14px 26px;text-align:center}
+  .stats div+div{border-left:1px solid var(--grn-dim)}
+  .stats b{display:block;font-size:22px;color:var(--grn);text-shadow:0 0 10px rgba(0,255,102,.5)}
+  .stats span{font-size:11px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+
+  /* ===== ticker ===== */
+  .ticker{overflow:hidden;border-top:1px solid var(--grn-dim);border-bottom:1px solid var(--grn-dim);background:rgba(0,255,102,.04);padding:9px 0}
+  .ticker-track{display:inline-block;white-space:nowrap;animation:tick 26s linear infinite;color:var(--grn-soft);font-size:12.5px;letter-spacing:.22em}
+  @keyframes tick{to{transform:translateX(-50%)}}
+
+  /* ===== sections ===== */
+  section{padding:80px 5vw;max-width:1200px;margin:0 auto}
+  .sec-head{font-size:clamp(20px,3.4vw,30px);letter-spacing:.12em;color:var(--grn);margin-bottom:8px}
+  .sec-sub{color:var(--mut);font-size:13.5px;margin-bottom:40px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{
+    position:relative;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#081209,#050a06);
+    border:1px solid var(--grn-dim);padding:18px;overflow:hidden;
+    transition:transform .22s,border-color .22s,box-shadow .22s;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--grn-soft);box-shadow:0 0 26px rgba(0,255,102,.16)}
+  .card::after{
+    content:"";position:absolute;left:0;right:0;top:-40%;height:40%;
+    background:linear-gradient(180deg,transparent,rgba(0,255,102,.12),transparent);
+    opacity:0;transition:.4s;pointer-events:none;
+  }
+  .card:hover::after{top:120%;opacity:1;transition:top .6s linear}
+  .tag{
+    position:absolute;top:10px;right:10px;font-size:9.5px;letter-spacing:.18em;
+    color:var(--cyn);border:1px solid rgba(0,229,255,.4);padding:3px 7px;background:rgba(0,20,25,.7);z-index:2;
+  }
+  .art{height:150px;display:grid;place-items:center;margin-bottom:12px}
+  .art svg{width:110px;height:110px;filter:drop-shadow(0 0 7px rgba(0,255,102,.35))}
+  .card .tipo{font-size:10px;letter-spacing:.22em;color:var(--cyn);margin-bottom:4px}
+  .card h3{font-size:14.5px;letter-spacing:.06em;color:#eaffef;margin-bottom:6px}
+  .card .desc{font-size:12.5px;color:var(--mut);flex:1;margin-bottom:14px}
+  .card .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .card .price{color:var(--grn);font-size:17px;font-weight:700}
+  .card .cod{font-size:10.5px;color:var(--mut);letter-spacing:.14em}
+  .add{
+    width:100%;background:transparent;border:1px dashed var(--grn-dim);color:var(--grn);
+    padding:10px;font-size:12px;letter-spacing:.16em;transition:.2s;
+  }
+  .add:hover{border-style:solid;border-color:var(--grn);background:rgba(0,255,102,.08);box-shadow:0 0 16px rgba(0,255,102,.2)}
+
+  /* manifesto */
+  .mani{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  .mani .card h3::before{content:"▸ ";color:var(--cyn)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .step{border:1px solid var(--grn-dim);padding:22px;background:rgba(0,255,102,.03);position:relative}
+  .step .num{font-size:34px;color:var(--grn-dim);font-weight:700;display:block;margin-bottom:8px}
+  .step h3{font-size:14px;letter-spacing:.12em;color:var(--grn);margin-bottom:8px}
+  .step p{font-size:12.5px;color:var(--mut)}
+
+  /* faq */
+  details{border:1px solid var(--grn-dim);margin-bottom:10px;background:rgba(0,255,102,.03);transition:.2s}
+  details[open]{border-color:var(--grn-soft);background:rgba(0,255,102,.06)}
+  summary{cursor:pointer;padding:15px 18px;font-size:13.5px;letter-spacing:.04em;list-style:none;display:flex;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:">";color:var(--grn);flex:none}
+  details[open] summary::before{content:"v";color:var(--cyn)}
+  details .ans{padding:0 18px 16px 32px;font-size:13px;color:var(--mut)}
+  details .ans b{color:var(--txt)}
+
+  /* contato */
+  #contato{text-align:center}
+  #contato p{max-width:520px;margin:0 auto 26px;color:var(--mut);font-size:13.5px}
+
+  footer{border-top:1px solid var(--grn-dim);padding:34px 5vw 44px;text-align:center;color:var(--mut);font-size:12px;display:flex;flex-direction:column;gap:10px}
+  footer .f-logo{color:var(--grn);letter-spacing:.18em;font-size:14px}
+  footer .fine{font-size:10.5px;opacity:.75;max-width:760px;margin:0 auto}
+  footer a.adm-link{color:var(--mut);opacity:.6;font-size:10.5px;letter-spacing:.2em}
+  footer a.adm-link:hover{color:var(--grn);opacity:1}
+
+  /* ===== carrinho (drawer) ===== */
+  #backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:700;opacity:0;pointer-events:none;transition:.3s}
+  #backdrop.show{opacity:1;pointer-events:auto}
+  #drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);z-index:750;
+    background:#050c07;border-left:1px solid var(--grn-dim);
+    transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.25,1);
+    display:flex;flex-direction:column;
+  }
+  #drawer.open{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+  #drawer .d-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--grn-dim)}
+  #drawer .d-head h2{font-size:14px;letter-spacing:.16em;color:var(--grn)}
+  #drawer .d-head h2::before{content:">> ";color:var(--mut)}
+  .close{background:none;border:1px solid var(--grn-dim);color:var(--mut);width:32px;height:32px;font-size:14px;transition:.2s}
+  .close:hover{color:var(--red);border-color:var(--red)}
+  #cartItems{flex:1;overflow-y:auto;padding:14px 20px;display:flex;flex-direction:column;gap:12px}
+  .empty{color:var(--mut);font-size:12.5px;text-align:center;margin-top:30px}
+  .ci{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border:1px solid var(--grn-dim);padding:12px;background:rgba(0,255,102,.03)}
+  .ci .n{font-size:12.5px;color:#eaffef}
+  .ci .p{font-size:12px;color:var(--grn)}
+  .ci .qty{display:flex;align-items:center;gap:8px}
+  .ci .qty button{width:24px;height:24px;background:none;border:1px solid var(--grn-dim);color:var(--grn);font-size:13px;line-height:1}
+  .ci .qty button:hover{border-color:var(--grn);background:rgba(0,255,102,.1)}
+  .ci .rm{grid-column:2;justify-self:end;background:none;border:none;color:var(--mut);font-size:10.5px;letter-spacing:.1em}
+  .ci .rm:hover{color:var(--red)}
+  .d-foot{padding:18px 20px;border-top:1px solid var(--grn-dim)}
+  .d-total{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .d-total b{color:var(--grn)}
+  .d-note{font-size:10.5px;color:var(--mut);margin-bottom:14px}
+  #checkoutBtn{width:100%;padding:14px;font-size:13px;letter-spacing:.14em}
+
+  /* ===== toast ===== */
+  #toast{
+    position:fixed;left:20px;bottom:20px;z-index:900;
+    background:#04140a;border:1px solid var(--grn-soft);color:var(--grn);
+    padding:12px 18px;font-size:12.5px;letter-spacing:.06em;
+    transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.8,.25,1);
+    box-shadow:0 0 24px rgba(0,255,102,.25);max-width:88vw;
+  }
+  #toast.show{transform:none}
+
+  /* ============ CONTA + PAGAMENTO ============ */
+  #srvBanner{
+    display:flex;justify-content:center;gap:10px;align-items:center;
+    background:rgba(255,59,92,.1);border-bottom:1px solid rgba(255,59,92,.4);
+    color:#ffb3c2;font-size:12px;padding:8px 5vw;letter-spacing:.04em;text-align:center;
+  }
+  .auth-box{border:1px solid var(--grn-dim);background:rgba(0,255,102,.03);padding:22px;max-width:520px}
+  .auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+  .auth-msg{font-size:12px;color:var(--mut);min-height:1.5em;margin-top:12px}
+  .auth-msg.err{color:var(--red)}
+  .auth-msg.ok{color:var(--grn)}
+  .acct-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:13.5px}
+  .acct-head .who{color:var(--grn)}
+  .pay-box{
+    max-width:460px;margin:0 auto;border:1px solid var(--grn-soft);
+    outline:1px solid var(--grn-dim);outline-offset:6px;
+    background:linear-gradient(180deg,#081209,#050a06);padding:26px;text-align:center;
+  }
+  .pay-banner{
+    font-size:11.5px;color:#ffd28a;background:rgba(255,180,0,.08);
+    border:1px solid rgba(255,180,0,.35);padding:10px 12px;margin-bottom:16px;text-align:left;line-height:1.5;
+  }
+  .pay-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+  .pay-code{color:var(--cyn);letter-spacing:.16em;font-size:15px}
+  .pay-total{color:var(--grn);font-size:18px;font-weight:700}
+  .pay-qr{display:grid;place-items:center;margin-bottom:16px}
+  .pay-qr img{width:220px;height:220px;background:#fff;padding:10px;image-rendering:pixelated}
+  .qr-fake{
+    width:220px;height:220px;display:grid;place-items:center;color:var(--grn);
+    border:2px dashed var(--grn-soft);font-size:22px;letter-spacing:.3em;background:rgba(0,255,102,.05);
+  }
+  .pay-copy{display:flex;gap:8px;margin-bottom:18px}
+  .pay-copy input{text-align:left;font-size:10.5px;color:var(--mut)}
+  .pay-copy button{flex:none}
+  .pay-status{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12.5px;color:var(--mut);margin-bottom:14px}
+  .pay-status .dot{width:9px;height:9px;border-radius:50%;background:var(--cyn);animation:pulse 1.2s infinite}
+  .pay-status.ok .dot{background:var(--grn);animation:none}
+  .pay-status.ok{color:var(--grn)}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+  .ok-box{
+    max-width:460px;margin:0 auto;border:1px solid var(--grn-soft);
+    outline:1px solid var(--grn-dim);outline-offset:6px;
+    background:rgba(0,255,102,.06);padding:34px 26px;text-align:center;
+  }
+  .ok-box h2{color:var(--grn);font-size:17px;letter-spacing:.14em;margin-bottom:12px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  .ok-box p{font-size:13px;color:var(--txt);margin-bottom:22px}
+  .ok-box .btn{width:100%}
+
+  /* ============ ADMIN ============ */
+  #admTop{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:14px 5vw;border-bottom:1px solid var(--grn-dim);
+    background:rgba(4,8,7,.92);position:sticky;top:0;z-index:600;backdrop-filter:blur(8px);
+  }
+  #admTitle{color:var(--grn);letter-spacing:.14em;font-size:15px}
+  #admTitle::before{content:">> ";color:var(--mut)}
+  .tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .tabbtn{background:none;border:1px solid var(--grn-dim);color:var(--mut);padding:8px 14px;font-size:12px;letter-spacing:.1em;transition:.2s}
+  .tabbtn:hover{color:var(--grn);border-color:var(--grn-soft)}
+  .tabbtn.active{color:var(--grn);border-color:var(--grn-soft);background:rgba(0,255,102,.08)}
+  #admBody{max-width:1000px;margin:0 auto;padding:40px 5vw 80px}
+  .adm-h2{font-size:14px;letter-spacing:.16em;color:var(--grn);margin-bottom:20px}
+  .adm-h2::before{content:"/// ";color:var(--mut)}
+  .adm-form{border:1px solid var(--grn-dim);padding:20px;margin-bottom:26px;background:rgba(0,255,102,.03)}
+  .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .adm-grid .full{grid-column:1/-1}
+  .flabel{font-size:11px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;display:block;margin:14px 0 6px}
+  .flabel:first-child{margin-top:0}
+  input,select,textarea{
+    background:#050c07;border:1px solid var(--grn-dim);color:var(--txt);
+    font-family:var(--mono);padding:10px 12px;font-size:13px;width:100%;border-radius:0;
+  }
+  textarea{resize:vertical;min-height:70px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--grn-soft);box-shadow:0 0 12px rgba(0,255,102,.15)}
+  .form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .form-actions .btn{padding:10px 20px;font-size:12px}
+  .btn.ghost{color:var(--mut);border-color:rgba(95,138,109,.4)}
+  .btn.ghost:hover{color:var(--txt);border-color:var(--mut);box-shadow:none;background:rgba(255,255,255,.03)}
+  .btn.danger{color:var(--red);border-color:rgba(255,59,92,.4)}
+  .btn.danger:hover{border-color:var(--red);background:rgba(255,59,92,.08);box-shadow:0 0 16px rgba(255,59,92,.2)}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+  .bar .hint{font-size:11.5px;color:var(--mut)}
+  .adm-table-wrap{overflow-x:auto;border:1px solid var(--grn-dim)}
+  table.adm-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+  .adm-table th{text-align:left;color:var(--mut);font-size:10.5px;letter-spacing:.16em;padding:11px 12px;border-bottom:1px solid var(--grn-dim);text-transform:uppercase;white-space:nowrap}
+  .adm-table td{padding:12px;border-bottom:1px solid rgba(0,255,102,.1);vertical-align:middle}
+  .adm-table tr:hover td{background:rgba(0,255,102,.04)}
+  .adm-table .prod-nome{color:#eaffef}
+  .adm-table .prod-tipo{color:var(--cyn);font-size:10.5px;letter-spacing:.14em}
+  .adm-table .price{color:var(--grn);white-space:nowrap}
+  .rowbtn{background:none;border:1px solid var(--grn-dim);color:var(--grn);font-size:11px;padding:5px 10px;margin-right:6px;letter-spacing:.08em;transition:.2s}
+  .rowbtn:hover{border-color:var(--grn);background:rgba(0,255,102,.1)}
+  .rowbtn.danger{color:var(--red)}
+  .rowbtn.danger:hover{border-color:var(--red);background:rgba(255,59,92,.1)}
+  .login-card{
+    max-width:400px;margin:14vh auto 0;border:1px solid var(--grn-soft);
+    outline:1px solid var(--grn-dim);outline-offset:6px;padding:32px 28px;text-align:center;
+    box-shadow:0 0 50px rgba(0,255,102,.12);
+  }
+  .login-card h2{color:var(--grn);letter-spacing:.16em;font-size:15px;margin-bottom:6px}
+  .login-card .lc-sub{color:var(--mut);font-size:12px;margin-bottom:22px}
+  .login-card input{text-align:center;letter-spacing:.3em;font-size:15px}
+  .login-card .btn{width:100%;margin-top:16px}
+  .login-card .err{color:var(--red);font-size:12px;min-height:1.5em;margin-top:12px;letter-spacing:.06em}
+  .adm-hint{font-size:11px;color:var(--mut);margin-top:14px}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .shake{animation:shake .4s}
+
+  @media (max-width:640px){
+    nav{margin-left:0;width:100%;justify-content:flex-start}
+    .stats div{padding:12px 16px}
+    .stats div+div{border-left:none;border-top:1px solid var(--grn-dim)}
+    section{padding:60px 5vw}
+    .adm-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<div id="disturb" aria-hidden="true"></div>
+<div id="boot" aria-hidden="true"></div>
+
+<!-- ================================================================ -->
+<!-- VIEW: LOJA                                                       -->
+<!-- ================================================================ -->
+<div id="view-loja">
+  <header>
+    <a class="logo glitch" id="logoEl" data-text="GHOSTSHOP" href="#hero"><span id="logoName">GHOSTSHOP</span> <small>// v2.6</small></a>
+    <nav>
+      <a href="#catalogo">CATÁLOGO</a>
+      <a href="#manifesto">MANIFESTO</a>
+      <a href="#como">PROTOCOLO</a>
+      <a href="#login" id="navAccess">ACESSO</a>
+      <a href="#conta">MINHAS COMPRAS</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button id="cartBtn" aria-label="Abrir carrinho">CARRINHO <span id="cartCount">0</span></button>
+  </header>
+
+  <div id="srvBanner" hidden>&gt;&gt; SERVIDOR OFFLINE — a vitrine funciona, mas comprar exige o servidor rodando: <b>node server.js</b></div>
+
+  <main>
+    <section id="hero">
+      <div class="fragments" aria-hidden="true">
+        <span style="top:15%;left:7%">0xF41C · 10100110</span>
+        <span style="top:24%;right:8%;animation-delay:-2.5s">sudo rm -rf rastro/*</span>
+        <span style="top:66%;left:10%;animation-delay:-4s">[ok] rastreio: nenhum ativo</span>
+        <span style="top:72%;right:12%;animation-delay:-6s">0x00FF66 ▚ 0x00E5FF</span>
+        <span style="top:38%;left:3%;animation-delay:-1.2s">sha256:9f2c…7a1</span>
+        <span style="top:47%;right:4%;animation-delay:-3.4s">ping localhost → 0ms</span>
+      </div>
+      <div class="kicker" id="heroKicker">&gt; loja privada de produtos digitais de segurança_</div>
+      <h1 class="glitch" id="heroTitle" data-text="GHOSTSHOP">GHOSTSHOP</h1>
+      <div class="typed-line" aria-live="polite"><span id="typed"></span><span class="caret">&nbsp;</span></div>
+      <div class="hero-ctas">
+        <a class="btn solid" href="#catalogo">[ ACESSAR CATÁLOGO ]</a>
+        <a class="btn" href="#manifesto">[ LER O MANIFESTO ]</a>
+      </div>
+      <div class="hero-terminal" aria-hidden="true">
+        <div><span class="cmd">$ whoami</span></div>
+        <div class="out">visitante_discreto</div>
+        <div><span class="cmd">$ ghostshop --status</span></div>
+        <div class="out">rastreadores ativos: <span class="val">NENHUM</span></div>
+        <div class="out">entrega: <span class="val">100% DIGITAL</span></div>
+        <div class="out">sua privacidade: <span class="val">INTACTA</span></div>
+      </div>
+      <div class="stats reveal">
+        <div><b data-count="100" data-suffix="%">100%</b><span>entrega digital</span></div>
+        <div><b data-count="30" data-suffix="d">30d</b><span>para apagar dados</span></div>
+        <div><b>0</b><span>caixas enviadas</span></div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <section id="manifesto">
+      <h2 class="sec-head glitch" data-text="/// MANIFESTO"><span class="sl">/// </span>MANIFESTO</h2>
+      <p class="sec-sub">aqui, o seu nome não é o nosso produto. nunca foi.</p>
+      <div class="mani">
+        <div class="card">
+          <div class="art"><svg viewBox="0 0 120 120" fill="none" stroke="#00ff66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 24 L92 38 V62 C92 84 76 98 60 104 C44 98 28 84 28 62 V38 Z" opacity=".9"/><path d="M44 60 L56 72 L78 46" stroke="#00e5ff"/></svg></div>
+          <h3>ZERO RASTRO</h3>
+          <p class="desc">Sem caixa, sem endereço, sem entrega. Tudo chega no seu painel de compras, protegido pela sua senha. No extrato, só o nome da loja — nunca o nome do produto.</p>
+        </div>
+        <div class="card">
+          <div class="art"><svg viewBox="0 0 120 120" fill="none" stroke="#00ff66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="60" r="36" opacity=".9"/><path d="M60 34 V60 L78 70" stroke="#00e5ff"/><path d="M96 96 L108 108 M108 96 L96 108" stroke="#ff3b5c" opacity=".9"/></svg></div>
+          <h3>DADOS DE CURTA VIDA</h3>
+          <p class="desc">Guardamos só o apelido e a forma de entrega. Em 30 dias, apagado de verdade. Sem base de clientes vendida, sem "parceiros de marketing".</p>
+        </div>
+        <div class="card">
+          <div class="art"><svg viewBox="0 0 120 120" fill="none" stroke="#00ff66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60 C34 40 86 40 100 60 C86 80 34 80 20 60 Z" opacity=".9"/><path d="M28 74 L92 46" stroke="#00e5ff"/><circle cx="60" cy="60" r="10" stroke="#00e5ff"/></svg></div>
+          <h3>ENTREGA INVISÍVEL</h3>
+          <p class="desc">A compra não deixa rastro físico: sem mensageiro, sem etiqueta, sem rastreio de pacote. O link de acesso fica só no seu painel MINHAS COMPRAS — visível só pra você.</p>
+        </div>
+        <div class="card">
+          <div class="art"><svg viewBox="0 0 120 120" fill="none" stroke="#00ff66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="36" width="72" height="48" rx="6" opacity=".9"/><path d="M36 50 H72 M36 60 H60 M36 70 H68" opacity=".6"/><circle cx="84" cy="52" r="4" stroke="#00e5ff"/><path d="M84 56 V66" stroke="#00e5ff"/></svg></div>
+          <h3>SILENCIO OPERACIONAL</h3>
+          <p class="desc">Suporte por canal privado, sem chat público e sem lista de e-mail. A gente fala com você, ponto. Nada de spam, nada de exposição.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="catalogo">
+      <h2 class="sec-head glitch" data-text="/// CATÁLOGO"><span class="sl">/// </span>CATÁLOGO</h2>
+      <p class="sec-sub">conhecimento de segurança digital, entregue onde você mandar. zero rastro.</p>
+      <div class="grid" id="grid"><!-- produtos renderizados via JS --></div>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="como">
+      <h2 class="sec-head glitch" data-text="/// PROTOCOLO"><span class="sl">/// </span>PROTOCOLO</h2>
+      <p class="sec-sub">três passos entre você e o acesso.</p>
+      <div class="steps">
+        <div class="step">
+          <span class="num">01</span>
+          <h3>ESCOLHA</h3>
+          <p>Escolha o produto, leia o escopo, adicione ao carrinho. Sem cadastro obrigatório, sem e-mail de "confirmação", sem pop-up no rosto.</p>
+        </div>
+        <div class="step">
+          <span class="num">02</span>
+          <h3>CONFIRME</h3>
+          <p>Transmita o pedido e diga como quer receber: e-mail, chat criptografado, o que você escolher. Apelido no lugar de nome.</p>
+        </div>
+        <div class="step">
+          <span class="num">03</span>
+          <h3>ACESSO</h3>
+          <p>O PIX cai, o webhook confirma e o link de acesso aparece em MINHAS COMPRAS na hora. Acesse, baixe, some. Nada físico, nada visível.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="login">
+      <h2 class="sec-head glitch" data-text="/// ACESSO"><span class="sl">/// </span>ACESSO</h2>
+      <p class="sec-sub">login para comprar e guardar seus acessos. sem conta, não tem entrega.</p>
+
+      <div id="authBox" class="auth-box">
+        <div class="auth-tabs">
+          <button class="tabbtn active" id="tabLogin">[ ENTRAR ]</button>
+          <button class="tabbtn" id="tabRegister">[ CRIAR CONTA ]</button>
+        </div>
+        <div id="formLogin">
+          <label class="flabel" for="liEmail">E-mail</label>
+          <input id="liEmail" type="email" placeholder="voce@dominio.com" autocomplete="email">
+          <label class="flabel" for="liSenha">Senha</label>
+          <input id="liSenha" type="password" placeholder="••••••••" autocomplete="current-password">
+          <div class="form-actions" style="margin-top:16px"><button class="btn solid" id="loginBtn" style="width:100%">» ENTRAR</button></div>
+        </div>
+        <div id="formRegister" hidden>
+          <label class="flabel" for="rgNome">Apelido (nome que vai aparecer na loja)</label>
+          <input id="rgNome" placeholder="ex.: phantom" autocomplete="nickname">
+          <label class="flabel" for="rgEmail">E-mail</label>
+          <input id="rgEmail" type="email" placeholder="voce@dominio.com" autocomplete="email">
+          <label class="flabel" for="rgSenha">Senha (mínimo 4)</label>
+          <input id="rgSenha" type="password" placeholder="••••••••" autocomplete="new-password">
+          <div class="form-actions" style="margin-top:16px"><button class="btn solid" id="registerBtn" style="width:100%">» CRIAR CONTA</button></div>
+        </div>
+        <div class="auth-msg" id="authMsg"></div>
+      </div>
+
+      <div id="authLogged" class="auth-box" hidden style="text-align:center">
+        <p class="auth-msg ok" id="authLoggedMsg" style="margin-top:0">&gt;&gt; acesso ativo</p>
+        <a class="btn solid" href="#conta" style="margin-top:14px">[ VER MINHAS COMPRAS ]</a>
+      </div>
+    </section>
+
+    <section id="conta">
+      <h2 class="sec-head glitch" data-text="/// MINHAS COMPRAS"><span class="sl">/// </span>MINHAS COMPRAS</h2>
+      <p class="sec-sub">sua conta guarda seus acessos. privado como o resto da loja — só sua senha abre isso.</p>
+
+      <div id="restrictedBox" class="auth-box" hidden style="text-align:center">
+        <div style="font-size:30px;color:var(--grn-dim);letter-spacing:.35em;margin-bottom:12px">▓▒░▒▓</div>
+        <p style="color:var(--mut);font-size:13px;margin-bottom:18px">&gt;&gt; ÁREA RESTRITA — faça login para ver suas compras e seus links de acesso.</p>
+        <a class="btn solid" href="#login">[ FAZER LOGIN ]</a>
+      </div>
+
+      <div id="accountBox" hidden>
+        <div class="acct-head">
+          <span class="who" id="acctName">&gt; visitante</span>
+          <button class="btn ghost" id="logoutBtn" style="padding:8px 16px;font-size:12px">[ SAIR ]</button>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Código</th><th>Data</th><th>Itens</th><th>Total</th><th>Status / Acesso</th></tr></thead>
+            <tbody id="acctOrders"></tbody>
+          </table>
+        </div>
+        <div class="adm-hint">o status atualiza sozinho. assim que o PIX confirma, o botão [ ACESSO ] aparece aqui.</div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="pagamento" hidden>
+      <h2 class="sec-head glitch" data-text="/// PAGAMENTO"><span class="sl">/// </span>PAGAMENTO</h2>
+      <div id="payBox" class="pay-box" hidden>
+        <div class="pay-banner" id="payBanner" hidden></div>
+        <div class="pay-head"><span class="pay-code" id="payCode">GS-XXXX</span><span class="pay-total" id="payTotal"></span></div>
+        <div class="pay-qr" id="payQr"></div>
+        <div class="pay-copy">
+          <input id="payPixCode" readonly aria-label="PIX copia e cola">
+          <button class="btn" id="copyPix" style="flex:none;padding:10px 16px;font-size:12px">[ COPIAR ]</button>
+        </div>
+        <div class="pay-status" id="payStatus"><span class="dot"></span><span id="payStatusTxt">aguardando pagamento... (atualiza sozinho)</span></div>
+        <button class="btn" id="demoPayBtn" hidden style="width:100%">» SIMULAR PAGAMENTO PIX (DEMO)</button>
+      </div>
+      <div id="paySuccess" hidden>
+        <div class="ok-box">
+          <h2>&gt;&gt; PAGAMENTO CONFIRMADO</h2>
+          <p>ACESSO LIBERADO. seus links estão em MINHAS COMPRAS — e só lá.</p>
+          <a class="btn solid" href="#conta">[ VER MINHAS COMPRAS ]</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="faq">
+      <h2 class="sec-head glitch" data-text="/// FAQ"><span class="sl">/// </span>FAQ</h2>
+      <p class="sec-sub">perguntas de quem quer comprar sem deixar pista.</p>
+      <details>
+        <summary>como eu recebo o produto?</summary>
+        <div class="ans"><b>100% digital, na hora.</b> Você cria sua conta, paga no PIX (processado pela VexoPay), o webhook confirma em segundos e o link de acesso aparece em <b>MINHAS COMPRAS</b>. Sem caixa, sem frete, sem endereço de entrega.</div>
+      </details>
+      <details>
+        <summary>no meu extrato/banco aparece o que?</summary>
+        <div class="ans">Aparece a <b>transação do pagamento</b> no nome da loja, sem detalhar o produto. Se quiser, pague com uma conta/Pix que só você usa. Aí o rastro é só seu.</div>
+      </details>
+      <details>
+        <summary>vocês guardam meu nome completo?</summary>
+        <div class="ans">Só o essencial para te entregar o acesso, e por <b>30 dias</b>. Depois, apagado de verdade. Sem banco de clientes para vender, sem "parcerias", sem exceção.</div>
+      </details>
+      <details>
+        <summary>e se o link de acesso quebrar?</summary>
+        <div class="ans">Me passa o <b>código do pedido (GS-XXXX)</b> no canal privado. Sem formulário público, sem chat com histórico. Reenviamos na hora, sem exposição.</div>
+      </details>
+      <details>
+        <summary>aceitam reembolso?</summary>
+        <div class="ans">Produto digital: <b>acessou, não reembolsa</b>. Mas se o link falhar ou o material vier corrompido, reenviamos ou estornamos. Sem drama, sem exposição.</div>
+      </details>
+      <details>
+        <summary>vocês vendem invasão de WhatsApp de terceiros, monitorar parceiro, "descobrir traição"?</summary>
+        <div class="ans"><b>Não. E nem por dinheiro.</b> Invadir o celular ou a conta de outra pessoa é crime no Brasil (Lei Carolina Dieckmann e LGPD), e loja que vende isso usa o comprador como isca. A gente vende proteção para VOCÊ — o resto, nem no admin existe.</div>
+      </details>
+    </section>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section id="contato">
+      <h2 class="sec-head glitch" data-text="/// CANAL PRIVADO"><span class="sl">/// </span>CANAL PRIVADO</h2>
+      <p>sem formulário público. sem chat com histórico. quando o canal estiver no ar, ele aparece aqui — e só aqui.</p>
+      <button class="btn" id="canalBtn">[ PEDIR ACESSO AO CANAL ]</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="f-logo" id="footLogo">GHOSTSHOP © 2026 — NENHUM BYTE DO SEU HISTÓRICO FICA PRA TRÁS</div>
+    <div class="fine">Loja de produtos digitais de estética hacker e privacidade legítima. Não vendemos espionagem, invasão de conta nem monitoramento de terceiros — isso é crime e não é o nosso jogo.</div>
+    <div class="fine">pagamentos via VexoPay (PIX + cripto). sem as chaves da VexoPay no servidor, a loja roda em modo demonstração.</div>
+    <div class="fine">versão demonstração: admin e configurações de loja salvam no navegador; contas e pedidos ficam no servidor (data/db.json).</div>
+    <a class="adm-link" href="#admin">· ADMIN ·</a>
+  </footer>
+</div>
+
+<!-- ================================================================ -->
+<!-- VIEW: ADMIN                                                      -->
+<!-- ================================================================ -->
+<div id="view-admin" hidden>
+  <div id="adminLogin">
+    <div class="login-card" id="loginCard">
+      <h2>&gt;&gt; ZONA RESTRICTA</h2>
+      <div class="lc-sub">autenticação necessária. tentativas ficam no seu terminal.</div>
+      <input type="password" id="pinInput" placeholder="••••" autocomplete="off" aria-label="PIN de administrador">
+      <button class="btn solid" id="pinBtn">[ AUTENTICAR ]</button>
+      <div class="err" id="pinErr"></div>
+      <div class="adm-hint">dica de demo: o PIN padrão é <b>ghost</b> (troque em CONFIG)</div>
+      <div class="adm-hint"><a href="#" style="color:var(--cyn)">← voltar para a loja</a></div>
+    </div>
+  </div>
+
+  <div id="adminPanel" hidden>
+    <div id="admTop">
+      <span id="admTitle">ADMIN // <span id="admStoreName">GHOSTSHOP</span></span>
+      <div class="tabs">
+        <button class="tabbtn active" data-tab="produtos">PRODUTOS</button>
+        <button class="tabbtn" data-tab="pedidos">PEDIDOS</button>
+        <button class="tabbtn" data-tab="config">CONFIG</button>
+      </div>
+      <button class="btn ghost" id="backToStore">[ VOLTAR À LOJA ]</button>
+    </div>
+
+    <div id="admBody">
+      <!-- ===== TAB PRODUTOS ===== -->
+      <div id="tab-produtos">
+        <div class="bar">
+          <div class="adm-h2" style="margin-bottom:0">PRODUTOS DIGITAIS</div>
+          <button class="btn" id="newProdBtn">[ + NOVO PRODUTO ]</button>
+        </div>
+
+        <div class="adm-form" id="prodForm" hidden>
+          <div class="adm-h2" id="prodFormTitle">NOVO PRODUTO</div>
+          <div class="adm-grid">
+            <div class="full">
+              <label class="flabel" for="fNome">Nome do produto</label>
+              <input id="fNome" placeholder='ex.: E-BOOK "BLINDADO: WHATSAPP"'>
+            </div>
+            <div>
+              <label class="flabel" for="fTipo">Tipo</label>
+              <select id="fTipo">
+                <option>E-BOOK</option><option>CURSO</option><option>PACK</option>
+                <option>GUIA</option><option>SERVIÇO</option><option>KIT</option><option>OUTRO</option>
+              </select>
+            </div>
+            <div>
+              <label class="flabel" for="fPreco">Preço (R$)</label>
+              <input id="fPreco" type="number" min="0" step="0.01" placeholder="49.90">
+            </div>
+            <div>
+              <label class="flabel" for="fTag">Selo (opcional)</label>
+              <input id="fTag" placeholder="ex.: MAIS VENDIDO, NOVO — vazio para none">
+            </div>
+            <div>
+              <label class="flabel" for="fIcone">Ícone</label>
+              <select id="fIcone"></select>
+            </div>
+            <div class="full">
+              <label class="flabel" for="fDesc">Descrição curta</label>
+              <textarea id="fDesc" placeholder="o que o produto entrega, em 1–2 linhas"></textarea>
+            </div>
+            <div class="full">
+              <label class="flabel" for="fLink">Link de entrega (opcional)</label>
+              <input id="fLink" placeholder="URL do arquivo/página — se vazio, acesso enviado pelo canal privado">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn solid" id="saveProdBtn">» SALVAR PRODUTO</button>
+            <button class="btn ghost" id="cancelProdBtn">[ CANCELAR ]</button>
+          </div>
+        </div>
+
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Código</th><th>Nome</th><th>Tipo</th><th>Selo</th><th>Preço</th><th style="text-align:right">Ações</th></tr></thead>
+            <tbody id="prodRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== TAB PEDIDOS ===== -->
+      <div id="tab-pedidos" hidden>
+        <div class="bar">
+          <div class="adm-h2" style="margin-bottom:0">PEDIDOS (SERVIDOR)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="admPin" placeholder="PIN do admin (se ADMIN_PIN definido)" style="width:250px">
+            <button class="btn" id="loadServerOrders">» CARREGAR</button>
+          </div>
+        </div>
+        <div class="adm-hint" style="margin:-8px 0 16px">pedidos reais feitos na loja (contas + VexoPay), direto do servidor. em modo demo, aparecem os pedidos simulados.</div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Código</th><th>Data</th><th>E-mail</th><th>Itens</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="serverOrderRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== TAB CONFIG ===== -->
+      <div id="tab-config" hidden>
+        <div class="adm-form">
+          <div class="adm-h2">IDENTIDADE DA LOJA</div>
+          <div class="adm-grid">
+            <div>
+              <label class="flabel" for="sNome">Nome da loja</label>
+              <input id="sNome" placeholder="GHOSTSHOP">
+            </div>
+            <div>
+              <label class="flabel" for="sKicker">Linha do topo (kicker)</label>
+              <input id="sKicker" placeholder="> loja privada de...">
+            </div>
+            <div class="full">
+              <label class="flabel" for="sTicker">Mensagem do letreiro (ticker)</label>
+              <input id="sTicker" placeholder="ENVIO 100% DIGITAL ▚ ...">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn solid" id="saveSettingsBtn">» SALVAR IDENTIDADE</button>
+          </div>
+        </div>
+
+        <div class="adm-form">
+          <div class="adm-h2">PAGAMENTOS — VEXOPAY</div>
+          <p id="vexoStatus" style="font-size:12.5px;color:var(--mut);margin-bottom:12px">verificando status do servidor...</p>
+          <div class="adm-hint" style="line-height:1.8">configure no servidor (env vars): <b>VEXO_CI</b> e <b>VEXO_CS</b> (API Keys do painel VexoPay) — opcionais: <b>VEXO_BASE</b>, <b>VEXO_PIX_PATH</b>, <b>ADMIN_PIN</b>, <b>PORT</b>.<br>
+          no painel VexoPay, aponte o WEBHOOK para: <b>https://SEUDOMINIO/api/webhook/vexo</b></div>
+        </div>
+
+        <div class="adm-form">
+          <div class="adm-h2">SEGURANÇA</div>
+          <div class="adm-grid">
+            <div>
+              <label class="flabel" for="pinOld">PIN atual</label>
+              <input id="pinOld" type="password" autocomplete="off">
+            </div>
+            <div>
+              <label class="flabel" for="pinNew">Novo PIN</label>
+              <input id="pinNew" type="password" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" id="savePinBtn">» TROCAR PIN</button>
+          </div>
+          <div class="adm-hint">atenção: o PIN é verificado no navegador (obscurecimento, não criptografia). numa loja real, o admin fica no backend.</div>
+        </div>
+
+        <div class="adm-form">
+          <div class="adm-h2">DADOS</div>
+          <div class="form-actions" style="margin-top:0">
+            <button class="btn" id="exportBtn">» EXPORTAR BACKUP (JSON)</button>
+            <button class="btn ghost" id="resetProdsBtn">[ RESTAURAR PRODUTOS PADRÃO ]</button>
+            <button class="btn danger" id="wipeBtn">[ APAGAR TUDO ]</button>
+          </div>
+          <div class="adm-hint">"apagar tudo" limpa produtos, pedidos e configurações deste navegador e recarrega a loja.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CARRINHO ================= -->
+<div id="backdrop"></div>
+<aside id="drawer" aria-label="Carrinho de compras" role="dialog">
+  <div class="d-head">
+    <h2>CARRINHO</h2>
+    <button class="close" id="closeDrawer" aria-label="Fechar carrinho">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="d-foot">
+    <div class="d-total"><span>TOTAL</span><b id="cartTotal">R$ 0,00</b></div>
+    <div class="d-note">entrega 100% digital · acesso liberado após o PIX · dados apagados em 30 dias</div>
+    <button class="btn solid" id="checkoutBtn">» TRANSMITIR PEDIDO</button>
+  </div>
+</aside>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   GHOSTSHOP — loja de produtos digitais + ADMIN
+   ---------------------------------------------------------------------
+   COMO FUNCIONA O DADOS (demonstração, tudo no navegador):
+   - gs_products  -> lista de produtos (se vazio, usa PRODUTOS_PADRAO)
+   - gs_orders    -> pedidos transmitidos na loja
+   - gs_settings  -> nome da loja, kicker, ticker, PIN do admin
+   - gs_cart      -> carrinho
+   - ADMIN: acesse #admin no final da URL (link "ADMIN" no rodapé).
+     PIN padrão: "ghost"  -> troque em CONFIG.
+   ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduced) document.documentElement.classList.add('js-anim');
+const LS = {
+  get(k,f){ try{ const v = JSON.parse(localStorage.getItem(k)); return v===null||v===undefined? f : v; }catch(e){ return f; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ---------- ícones de produto (SVG) ---------- */
+const svgWrap = inner =>
+  '<svg viewBox="0 0 120 120" fill="none" stroke="#00ff66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+const ICONS = {
+  book:  {label:'E-book (livro aberto)', svg: svgWrap('<path d="M60 30 C50 22 38 22 30 26 V88 C38 84 50 84 60 92 C70 84 82 84 90 88 V26 C82 22 70 22 60 30 Z"/><path d="M60 30 V92"/><path d="M38 42 C43 40 47 40 52 43 M38 56 C43 54 47 54 52 57 M68 43 C73 40 77 40 82 42 M68 57 C73 54 77 54 82 56" opacity=".6"/>')},
+  play:  {label:'Curso (player)', svg: svgWrap('<rect x="26" y="32" width="68" height="52" rx="6"/><path d="M54 46 L74 58 L54 70 Z" fill="#00ff66" stroke="none" opacity=".9"/><path d="M20 44 L26 38 M20 76 L26 82" opacity=".5"/><path d="M40 96 H80" opacity=".4"/>')},
+  shield:{label:'Segurança (escudo)', svg: svgWrap('<path d="M60 22 L94 36 V62 C94 85 77 99 60 106 C43 99 26 85 26 62 V36 Z"/><path d="M44 60 L56 72 L78 46" stroke="#00e5ff"/>')},
+  key:   {label:'Chave (acesso)', svg: svgWrap('<circle cx="42" cy="60" r="16"/><path d="M58 60 H96 M86 60 V74 M96 60 V70"/><circle cx="42" cy="60" r="5" stroke="#00e5ff"/>')},
+  globe: {label:'Rede (globo)', svg: svgWrap('<circle cx="60" cy="60" r="36"/><ellipse cx="60" cy="60" rx="16" ry="36" opacity=".7"/><path d="M24 60 H96 M30 42 H90 M30 78 H90" opacity=".6"/>')},
+  eye:   {label:'Vigilância própria (olho)', svg: svgWrap('<path d="M20 60 C34 40 86 40 100 60 C86 80 34 80 20 60 Z"/><circle cx="60" cy="60" r="12" stroke="#00e5ff"/><circle cx="60" cy="60" r="4" fill="#00e5ff" stroke="none"/>')},
+  alert: {label:'Emergência (alerta)', svg: svgWrap('<path d="M60 24 L100 96 H20 Z"/><path d="M60 50 V72" stroke="#ff3b5c"/><circle cx="60" cy="82" r="3" fill="#ff3b5c" stroke="none"/>')},
+  lock:  {label:'Serviço (cadeado)', svg: svgWrap('<rect x="34" y="54" width="52" height="42" rx="6"/><path d="M46 54 V40 A14 14 0 0 1 74 40 V54"/><circle cx="60" cy="72" r="6" stroke="#00e5ff"/><path d="M60 76 V84" stroke="#00e5ff"/>')}
+};
+
+/* ---------- produtos padrão (seed) ---------- */
+const PRODUTOS_PADRAO = [
+  { id:'p01', cod:'PRD-001', nome:'E-BOOK "BLINDADO: WHATSAPP"', tipo:'E-BOOK', tag:'MAIS VENDIDO', preco:49.90, icon:'book', link:'',
+    desc:'PDF de 2D: duas etapas, backup criptografado, caça a sessões suspeitas e golpes do "falso suporte". Seu zap, suas regras.' },
+  { id:'p02', cod:'PRD-002', nome:'CURSO "BORRE SUA PEGADA"', tipo:'CURSO', tag:'COMPLETO', preco:149.90, icon:'play', link:'',
+    desc:'6 módulos em vídeo: vazamentos, brokers de dados, redes sociais, geolocalização. Descubra o que a internet sabe sobre você — e apague.' },
+  { id:'p03', cod:'PRD-003', nome:'PACK "ANTI-GOLPE & ANTI-PHISHING"', tipo:'PACK', tag:null, preco:79.90, icon:'shield', link:'',
+    desc:'Checklist + simulador de phishing. Treino prático pra identificar clone de voz, PIX falso e "suporte" fingido. 15 min por dia.' },
+  { id:'p04', cod:'PRD-004', nome:'E-BOOK "SENHA INQUEBRANTÁVEL"', tipo:'E-BOOK', tag:null, preco:39.90, icon:'key', link:'',
+    desc:'Gerenciadores de senha, passkeys, 2FA que funciona de verdade. Zero senha na cabeça, zero senha roubada.' },
+  { id:'p05', cod:'PRD-005', nome:'GUIA "SERVIDOR PRIVADO"', tipo:'GUIA', tag:'NOVO', preco:99.90, icon:'globe', link:'',
+    desc:'Monte seu VPS com VPN, WireGuard e e-mail criptografado. Passo a passo no terminal, com prints de cada comando.' },
+  { id:'p06', cod:'PRD-006', nome:'E-BOOK "RADAAR DIGITAL"', tipo:'E-BOOK', tag:null, preco:49.90, icon:'eye', link:'',
+    desc:'Como mapear sua existência online: busca avançada, vazamentos, fotos expostas. Raio-x completo da sua fama digital.' },
+  { id:'p07', cod:'PRD-007', nome:'PACK "EMERGÊNCIA: CONTA INVADIDA"', tipo:'PACK', tag:'URGENTE', preco:59.90, icon:'alert', link:'',
+    desc:'O kit de primeiro socorro digital: bloquear, recuperar, notificar e blindar em 48h — sem pânico e sem pagar hacker do golpe.' },
+  { id:'p08', cod:'PRD-008', nome:'SERVIÇO "AUDITORIA 1:1"', tipo:'SERVIÇO', tag:'1:1', preco:299.90, icon:'lock', link:'',
+    desc:'1h de consultoria + relatório em PDF: seus apps, senhas e exposições analisados por um humano. Só do seu dispositivo, sempre com consentimento.' }
+];
+
+const DEFAULT_SETTINGS = {
+  nome:'GHOSTSHOP',
+  kicker:'> loja privada de produtos digitais de segurança_',
+  ticker:'100% DIGITAL ▚ ENTREGA POR CANAL PRIVADO ▚ SEM CAIXA, SEM ENDEREÇO ▚ DADOS APAGADOS EM 30 DIAS ▚ SEU NOME NÃO É PRODUTO ▚ NINGUÉM VAI SABER ▚ ',
+  pin:'ghost'
+};
+
+/* ---------- estado ---------- */
+function getProducts(){ return LS.get('gs_products', null) || JSON.parse(JSON.stringify(PRODUTOS_PADRAO)); }
+function setProducts(p){ LS.set('gs_products', p); }
+function getOrders(){ return LS.get('gs_orders', []); }
+function setOrders(o){ LS.set('gs_orders', o); }
+function getSettings(){
+  const s = LS.get('gs_settings', null);
+  return s ? Object.assign({}, DEFAULT_SETTINGS, s) : Object.assign({}, DEFAULT_SETTINGS);
+}
+function setSettings(s){ LS.set('gs_settings', s); }
+
+/* ---------- boot ---------- */
+const boot = $('#boot');
+if (reduced) { boot.remove(); decodeHero(); }
+else {
+  const linhas = [
+    'GHOSTSHOP v2.6.0 — núcleo de vitrine privada',
+    'verificando rastreadores ... nenhum encontrado',
+    'montando catálogo digital ... ok',
+    'ACESSO LIBERADO_'
+  ];
+  let i = 0;
+  const passo = () => {
+    if (i < linhas.length) {
+      const d = document.createElement('div');
+      d.className = 'line' + (i === linhas.length-1 ? ' ok' : '');
+      d.textContent = linhas[i];
+      boot.appendChild(d);
+      i++;
+      setTimeout(passo, 260);
+    } else {
+      setTimeout(() => { boot.classList.add('done'); setTimeout(()=>boot.remove(), 800); }, 420);
+    }
+  };
+  passo();
+}
+
+/* ---------- matrix ---------- */
+(function(){
+  if (reduced) return;
+  const c = $('#matrix'), x = c.getContext('2d');
+  const chars = 'アイウエオカキクケコサシスセソ01<>[]{}/\\$#@%*+-_';
+  let w, h, cols, drops;
+  function size(){
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    cols = Math.floor(w/16); drops = Array(cols).fill(0).map(()=>Math.random()*-40);
+  }
+  size(); addEventListener('resize', size);
+  let frame = 0;
+  (function tick(){
+    requestAnimationFrame(tick);
+    if (document.hidden || ++frame % 3) return;
+    x.fillStyle = 'rgba(4,8,7,.14)'; x.fillRect(0,0,w,h);
+    x.font = '13px monospace';
+    for (let i=0;i<cols;i++){
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      x.fillStyle = Math.random() > .96 ? '#7dffb0' : '#00c24f';
+      x.fillText(ch, i*16, drops[i]*16);
+      if (drops[i]*16 > h && Math.random() > .975) drops[i] = 0;
+      drops[i]++;
+    }
+  })();
+})();
+
+/* ---------- identidade da loja (aplica settings) ---------- */
+function applySettings(){
+  const s = getSettings();
+  const nome = s.nome || 'GHOSTSHOP';
+  $('#logoName').textContent = nome;
+  const logoEl = $('#logoEl'), heroTitle = $('#heroTitle');
+  logoEl.setAttribute('data-text', nome);
+  heroTitle.textContent = nome; heroTitle.setAttribute('data-text', nome);
+  $('#heroKicker').textContent = s.kicker;
+  $('#footLogo').textContent = nome + ' © 2026 — NENHUM BYTE DO SEU HISTÓRICO FICA PRA TRÁS';
+  $('#admStoreName').textContent = nome;
+  document.title = nome + ' // loja privada de produtos digitais';
+  const t = s.ticker;
+  $('#tickerTrack').textContent = (t + t + t + t).repeat(2);
+}
+
+/* ---------- typed ---------- */
+const frases = [
+  'você compra. ninguém sabe.',
+  'entrega digital. sem caixa. sem rastreio.',
+  'seu histórico? apagado em 30 dias.'
+];
+const typedEl = $('#typed');
+if (reduced) typedEl.textContent = frases[0];
+else {
+  let fi = 0, ci = 0, del = false;
+  (function loop(){
+    const f = frases[fi];
+    typedEl.textContent = f.slice(0, ci);
+    if (!del && ci < f.length) { ci++; setTimeout(loop, 45); }
+    else if (!del) { del = true; setTimeout(loop, 1900); }
+    else if (ci > 0) { ci--; setTimeout(loop, 22); }
+    else { del = false; fi = (fi+1) % frases.length; setTimeout(loop, 350); }
+  })();
+}
+
+/* ---------- catálogo ---------- */
+const grid = $('#grid');
+function renderStore(){
+  const prods = getProducts();
+  if (!prods.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">>> catálogo vazio. adicione produtos no admin (#admin).</div>';
+    return;
+  }
+  grid.innerHTML = prods.map((p, i) => `
+    <article class="card${reduced ? '' : ' reveal'}" style="--rd:${(i % 4) * 80}ms" data-id="${p.id}">
+      ${p.tag ? `<span class="tag">${escapeHtml(p.tag)}</span>` : ''}
+      <div class="art">${(ICONS[p.icon]||ICONS.book).svg}</div>
+      <div class="tipo">${escapeHtml(p.tipo||'DIGITAL')}</div>
+      <h3>${escapeHtml(p.nome)}</h3>
+      <p class="desc">${escapeHtml(p.desc||'')}</p>
+      <div class="row"><span class="price">${fmt(p.preco)}</span><span class="cod">${escapeHtml(p.cod||'')}</span></div>
+      <button class="add" data-id="${p.id}">» ADICIONAR AO CARRINHO</button>
+    </article>`).join('');
+  applySettings();
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- carrinho ---------- */
+let cart = new Map(LS.get('gs_cart', []));
+function saveCart(){ LS.set('gs_cart', [...cart]); }
+function cartCount(){ let n=0; cart.forEach(q=>n+=q); return n; }
+function cartTotal(){ let t=0; const prods = getProducts(); cart.forEach((q,id)=>{ const p=prods.find(x=>x.id===id); if(p) t+=p.preco*q; }); return t; }
+
+function renderCart(){
+  $('#cartCount').textContent = cartCount();
+  $('#cartTotal').textContent = fmt(cartTotal());
+  const box = $('#cartItems');
+  if (!cart.size) { box.innerHTML = '<div class="empty">&gt;&gt; carrinho vazio.<br>o silêncio é bom, mas o acesso também é.</div>'; return; }
+  const prods = getProducts();
+  box.innerHTML = [...cart].map(([id,q]) => {
+    const p = prods.find(x=>x.id===id); if(!p) return '';
+    return `<div class="ci">
+      <span class="n">${escapeHtml(p.nome)}</span>
+      <span class="p">${fmt(p.preco*q)}</span>
+      <span class="qty">
+        <button data-act="dec" data-id="${id}" aria-label="Diminuir">−</button><span>${q}</span><button data-act="inc" data-id="${id}" aria-label="Aumentar">+</button>
+      </span>
+      <button class="rm" data-act="del" data-id="${id}">[ REMOVER ]</button>
+    </div>`;
+  }).join('');
+}
+function add(id){
+  cart.set(id,(cart.get(id)||0)+1); saveCart(); renderCart();
+  const cc = $('#cartCount'); cc.classList.remove('pulse'); void cc.offsetWidth; cc.classList.add('pulse');
+  const p = getProducts().find(x=>x.id===id);
+  if(p) toast(`>> ${p.nome} adicionado. ninguém sabe ainda.`);
+}
+function setQty(id,q){ if(q<=0) cart.delete(id); else cart.set(id,q); saveCart(); renderCart(); }
+
+grid.addEventListener('click', e => { const b = e.target.closest('.add'); if(b) add(b.dataset.id); });
+$('#cartItems').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const id = b.dataset.id, q = cart.get(id)||0;
+  if (b.dataset.act==='inc') setQty(id,q+1);
+  if (b.dataset.act==='dec') setQty(id,q-1);
+  if (b.dataset.act==='del') { setQty(id,0); toast('>> item removido. rastro apagado.'); }
+});
+
+/* drawer */
+const drawer = $('#drawer'), backdrop = $('#backdrop');
+function openDrawer(){ drawer.classList.add('open'); backdrop.classList.add('show'); }
+function closeDrawer(){ drawer.classList.remove('open'); backdrop.classList.remove('show'); }
+$('#cartBtn').addEventListener('click', openDrawer);
+$('#closeDrawer').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+addEventListener('keydown', e => { if(e.key==='Escape') closeDrawer(); });
+
+/* checkout -> API -> tela de pagamento */
+$('#checkoutBtn').addEventListener('click', () => transmitOrder());
+
+/* canal */
+$('#canalBtn').addEventListener('click', () => toast('>> pedido de acesso enviado. o canal abre em breve. mantenha o perfil baixo.'));
+
+/* toast */
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+/* confirmação em 2 cliques (funciona mesmo onde confirm() é bloqueado) */
+function arm(btn, armedText, fn){
+  if (btn.dataset.armed) {
+    clearTimeout(btn._t); delete btn.dataset.armed;
+    btn.textContent = btn.dataset.orig;
+    fn();
+    return;
+  }
+  btn.dataset.armed = '1';
+  btn.dataset.orig = btn.textContent;
+  btn.textContent = armedText;
+  btn.classList.add('danger');
+  btn._t = setTimeout(() => {
+    delete btn.dataset.armed;
+    btn.textContent = btn.dataset.orig;
+    btn.classList.remove('danger');
+  }, 3000);
+}
+
+/* ===================================================================== */
+/* ADMIN                                                                 */
+/* ===================================================================== */
+let adminOk = sessionStorage.getItem('gs_admin_ok') === '1';
+let editingId = null;
+
+function route(){
+  const isAdmin = location.hash === '#admin';
+  $('#view-loja').hidden = isAdmin;
+  $('#view-admin').hidden = !isAdmin;
+  if (isAdmin) renderAdmin();
+}
+addEventListener('hashchange', route);
+
+function renderAdmin(){
+  $('#adminPanel').hidden = !adminOk;
+  $('#adminLogin').hidden = adminOk;
+}
+
+/* login */
+function tryPin(){
+  const val = $('#pinInput').value;
+  if (val === getSettings().pin) {
+    adminOk = true; sessionStorage.setItem('gs_admin_ok','1');
+    $('#pinErr').textContent = '';
+    renderAdmin();
+  } else {
+    const card = $('#loginCard');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    $('#pinErr').textContent = '>> ACESSO NEGADO. tente de novo.';
+  }
+  $('#pinInput').value = '';
+}
+$('#pinBtn').addEventListener('click', tryPin);
+$('#pinInput').addEventListener('keydown', e => { if(e.key==='Enter') tryPin(); });
+
+$('#backToStore').addEventListener('click', () => { location.hash = '#hero'; });
+
+/* tabs */
+document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  ['produtos','pedidos','config'].forEach(t => { $('#tab-'+t).hidden = (t !== b.dataset.tab); });
+}));
+
+/* ----- produtos ----- */
+function renderProdRows(){
+  const prods = getProducts();
+  const body = $('#prodRows');
+  if (!prods.length) {
+    body.innerHTML = '<tr><td colspan="6" style="color:var(--mut)">>> nenhum produto. clique em [+ NOVO PRODUTO].</td></tr>';
+    return;
+  }
+  body.innerHTML = prods.map(p => `
+    <tr data-id="${p.id}">
+      <td style="color:var(--mut)">${escapeHtml(p.cod||'—')}</td>
+      <td class="prod-nome">${escapeHtml(p.nome)}</td>
+      <td class="prod-tipo">${escapeHtml(p.tipo||'—')}</td>
+      <td style="color:var(--cyn)">${p.tag ? escapeHtml(p.tag) : '—'}</td>
+      <td class="price">${fmt(p.preco)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="rowbtn" data-act="edit" data-id="${p.id}">[ EDITAR ]</button>
+        <button class="rowbtn danger" data-act="del" data-id="${p.id}">[ EXCLUIR ]</button>
+      </td>
+    </tr>`).join('');
+}
+function nextCod(){
+  const prods = getProducts();
+  const max = prods.reduce((m,p) => {
+    const n = parseInt(String(p.cod||'').replace(/\D/g,''),10);
+    return isNaN(n) ? m : Math.max(m,n);
+  }, 0);
+  return 'PRD-' + String(max+1).padStart(3,'0');
+}
+function fillIconSelect(sel, current){
+  sel.innerHTML = Object.entries(ICONS).map(([k,v]) =>
+    `<option value="${k}" ${k===current?'selected':''}>${v.label}</option>`).join('');
+}
+function openForm(prod){
+  editingId = prod ? prod.id : null;
+  $('#prodFormTitle').textContent = prod ? 'EDITAR PRODUTO — ' + (prod.cod||prod.id) : 'NOVO PRODUTO';
+  $('#fNome').value = prod ? prod.nome : '';
+  $('#fTipo').value = prod && [...$('#fTipo').options].some(o=>o.value===prod.tipo) ? prod.tipo : 'E-BOOK';
+  $('#fPreco').value = prod ? prod.preco : '';
+  $('#fTag').value = prod && prod.tag ? prod.tag : '';
+  $('#fDesc').value = prod ? (prod.desc||'') : '';
+  $('#fLink').value = prod && prod.link ? prod.link : '';
+  fillIconSelect($('#fIcone'), prod ? prod.icon : 'book');
+  $('#prodForm').hidden = false;
+  $('#prodForm').scrollIntoView({behavior: reduced?'auto':'smooth', block:'start'});
+}
+function closeForm(){ $('#prodForm').hidden = true; editingId = null; }
+
+$('#newProdBtn').addEventListener('click', () => openForm(null));
+$('#cancelProdBtn').addEventListener('click', closeForm);
+$('#saveProdBtn').addEventListener('click', () => {
+  const nome = $('#fNome').value.trim();
+  const preco = parseFloat($('#fPreco').value.replace(',','.'));
+  if (!nome) { toast('>> falta o nome do produto.'); return; }
+  if (isNaN(preco) || preco <= 0) { toast('>> preço inválido. use números, ex.: 49.90'); return; }
+  const data = {
+    nome, preco,
+    tipo: $('#fTipo').value,
+    tag: $('#fTag').value.trim() || null,
+    desc: $('#fDesc').value.trim(),
+    icon: $('#fIcone').value,
+    link: $('#fLink').value.trim()
+  };
+  const prods = getProducts();
+  if (editingId) {
+    const i = prods.findIndex(p=>p.id===editingId);
+    if (i>=0) prods[i] = Object.assign({}, prods[i], data);
+    toast('>> produto atualizado. a loja já mudou.');
+  } else {
+    prods.push(Object.assign({ id:'p'+Date.now().toString(36), cod: nextCod() }, data));
+    toast('>> produto criado e no ar.');
+  }
+  setProducts(prods);
+  renderProdRows(); renderStore();
+  closeForm();
+});
+
+$('#prodRows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const prods = getProducts();
+  const p = prods.find(x=>x.id===b.dataset.id); if(!p) return;
+  if (b.dataset.act==='edit') openForm(p);
+  if (b.dataset.act==='del') {
+    arm(b, '[ CONFIRMAR? ]', () => {
+      setProducts(prods.filter(x=>x.id!==p.id));
+      renderProdRows(); renderStore();
+      toast('>> produto removido. rastro apagado.');
+    });
+  }
+});
+
+/* ----- pedidos (servidor) ----- */
+async function loadServerOrders(){
+  const body = $('#serverOrderRows');
+  body.innerHTML = '<tr><td colspan="6" style="color:var(--mut)">>> carregando...</td></tr>';
+  try {
+    const r = await fetch('/api/admin/orders', { headers: { 'X-Admin-Pin': $('#admPin').value } });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) { body.innerHTML = `<tr><td colspan="6" style="color:var(--red)">>> ${escapeHtml(j.error||('erro '+r.status))}</td></tr>`; return; }
+    if (!j.orders.length) { body.innerHTML = '<tr><td colspan="6" style="color:var(--mut)">>> nenhum pedido ainda.</td></tr>'; return; }
+    const st = s => s==='PAID' ? '<span style="color:var(--grn)">PAGO</span>' : s==='PENDING' ? '<span style="color:var(--cyn)">AGUARDANDO</span>' : '<span style="color:var(--red)">'+escapeHtml(s)+'</span>';
+    body.innerHTML = j.orders.map(o => `
+      <tr>
+        <td style="color:var(--cyn)">${escapeHtml(o.code)}</td>
+        <td style="color:var(--mut);white-space:nowrap">${new Date(o.date).toLocaleString('pt-BR')}</td>
+        <td style="color:var(--mut)">${escapeHtml(o.email||'—')}</td>
+        <td>${o.items.map(escapeHtml).join('<br>')}</td>
+        <td class="price">${fmt(o.total||0)}</td>
+        <td style="white-space:nowrap">${st(o.status)}</td>
+      </tr>`).join('');
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="6" style="color:var(--red)">>> servidor offline — rode: node server.js</td></tr>';
+  }
+}
+$('#loadServerOrders').addEventListener('click', loadServerOrders);
+
+/* ----- config ----- */
+function fillSettingsForm(){
+  const s = getSettings();
+  $('#sNome').value = s.nome;
+  $('#sKicker').value = s.kicker;
+  $('#sTicker').value = s.ticker;
+}
+$('#saveSettingsBtn').addEventListener('click', () => {
+  const s = getSettings();
+  s.nome = $('#sNome').value.trim() || 'GHOSTSHOP';
+  s.kicker = $('#sKicker').value.trim();
+  s.ticker = $('#sTicker').value.trim();
+  setSettings(s);
+  applySettings();
+  toast('>> identidade da loja atualizada.');
+});
+$('#savePinBtn').addEventListener('click', () => {
+  const s = getSettings();
+  const old = $('#pinOld').value, nw = $('#pinNew').value;
+  if (old !== s.pin) { toast('>> PIN atual errado.'); return; }
+  if (!nw || nw.length < 3) { toast('>> novo PIN muito curto (mín. 3).'); return; }
+  s.pin = nw; setSettings(s);
+  $('#pinOld').value = ''; $('#pinNew').value = '';
+  toast('>> PIN alterado. novo código em vigor.');
+});
+$('#exportBtn').addEventListener('click', () => {
+  const data = { settings: getSettings(), products: getProducts(), orders: getOrders() };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ghostshop_backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('>> backup exportado.');
+});
+$('#resetProdsBtn').addEventListener('click', e => {
+  arm(e.currentTarget, '[ CONFIRMAR? ]', () => {
+    setProducts(JSON.parse(JSON.stringify(PRODUTOS_PADRAO)));
+    renderProdRows(); renderStore();
+    toast('>> produtos padrão restaurados.');
+  });
+});
+$('#wipeBtn').addEventListener('click', e => {
+  arm(e.currentTarget, '[ CONFIRMAR? APAGAR TUDO ]', () => {
+    ['gs_products','gs_orders','gs_settings','gs_cart'].forEach(LS.del);
+    location.reload();
+  });
+});
+
+/* ===================================================================== */
+/* CONTA + PAGAMENTO (backend)                                            */
+/* ===================================================================== */
+let me = null;
+let serverUp = false;
+let payPoll = null;
+let payState = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || ('erro ' + r.status)), { status: r.status });
+  return j;
+}
+
+/* ---- status do servidor ---- */
+async function checkServer(){
+  try {
+    const h = await api('/api/health');
+    serverUp = true;
+    $('#srvBanner').hidden = true;
+    $('#vexoStatus').textContent = h.vexo
+      ? '>> VEXO CONFIGURADA — cobranças reais ativas.'
+      : '>> MODO DEMO — sem chaves VexoPay no servidor (VEXO_CI/VEXO_CS). pagamentos são simulados.';
+    return h;
+  } catch (e) {
+    serverUp = false;
+    $('#srvBanner').hidden = false;
+    $('#vexoStatus').textContent = '>> servidor offline — rode: node server.js';
+    return null;
+  }
+}
+
+/* ---- autenticação ---- */
+function setAuthMsg(txt, cls){
+  const el = $('#authMsg');
+  el.textContent = txt;
+  el.className = 'auth-msg ' + (cls || '');
+}
+function switchAuthTab(which){
+  $('#tabLogin').classList.toggle('active', which === 'login');
+  $('#tabRegister').classList.toggle('active', which === 'register');
+  $('#formLogin').hidden = which !== 'login';
+  $('#formRegister').hidden = which !== 'register';
+  setAuthMsg('');
+}
+$('#tabLogin').addEventListener('click', () => switchAuthTab('login'));
+$('#tabRegister').addEventListener('click', () => switchAuthTab('register'));
+
+async function doLogin(){
+  try {
+    const r = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('#liEmail').value, senha: $('#liSenha').value }) });
+    me = { nome: r.nome, email: r.email };
+    setAuthMsg('>> acesso liberado, ' + me.nome + '.', 'ok');
+    renderAuth();
+    restorePayment();
+    setTimeout(() => document.getElementById('conta').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 600);
+  } catch (e) { setAuthMsg('>> ' + e.message, 'err'); }
+}
+async function doRegister(){
+  try {
+    const r = await api('/api/register', { method: 'POST', body: JSON.stringify({ nome: $('#rgNome').value, email: $('#rgEmail').value, senha: $('#rgSenha').value }) });
+    me = { nome: r.nome, email: r.email };
+    setAuthMsg('>> conta criada. bem-vindo(a), ' + me.nome + '.', 'ok');
+    renderAuth();
+    restorePayment();
+    setTimeout(() => document.getElementById('conta').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 600);
+  } catch (e) { setAuthMsg('>> ' + e.message, 'err'); }
+}
+async function doLogout(){
+  try { await api('/api/logout', { method: 'POST' }); } catch (e) {}
+  me = null;
+  renderAuth();
+  stopPayPoll();
+  $('#pagamento').hidden = true;
+}
+$('#loginBtn').addEventListener('click', doLogin);
+$('#registerBtn').addEventListener('click', doRegister);
+$('#logoutBtn').addEventListener('click', doLogout);
+$('#liSenha').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('#rgSenha').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+
+function renderAuth(){
+  const logged = !!me;
+  $('#authBox').hidden = logged;
+  $('#authLogged').hidden = !logged;
+  $('#accountBox').hidden = !logged;
+  $('#restrictedBox').hidden = logged;
+  const a = $('#navAccess');
+  if (a) { a.textContent = logged ? 'PAINEL' : 'ACESSO'; a.setAttribute('href', logged ? '#conta' : '#login'); }
+  if (logged) {
+    $('#acctName').textContent = '> ' + me.nome + ' — ' + me.email;
+    $('#authLoggedMsg').textContent = '>> acesso ativo — ' + me.nome + '. seus acessos estão em MINHAS COMPRAS.';
+    renderAccountOrders();
+  }
+}
+
+async function renderAccountOrders(){
+  if (!me) return;
+  const box = $('#acctOrders');
+  if (!serverUp) { box.innerHTML = '<tr><td colspan="5" style="color:var(--mut)">>> servidor offline.</td></tr>'; return; }
+  try {
+    const r = await api('/api/mine');
+    if (!r.orders.length) {
+      box.innerHTML = '<tr><td colspan="5" style="color:var(--mut)">>> nenhuma compra ainda. quando você pagar, o acesso aparece aqui.</td></tr>';
+      return;
+    }
+    box.innerHTML = r.orders.map(o => {
+      let st;
+      if (o.status === 'PAID') {
+        const links = o.items.filter(i => i.link);
+        st = links.length
+          ? links.map(i => `<a class="rowbtn" href="${escapeHtml(i.link)}" target="_blank" rel="noopener">[ ACESSO ]</a>`).join(' ')
+          : '<span style="color:var(--mut)">acesso via canal privado</span>';
+      } else if (o.status === 'PENDING') st = '<span style="color:var(--cyn)">AGUARDANDO PIX</span>';
+      else st = '<span style="color:var(--red)">' + escapeHtml(o.status) + '</span>';
+      return `<tr>
+        <td style="color:var(--cyn);white-space:nowrap">${escapeHtml(o.code)}</td>
+        <td style="color:var(--mut);white-space:nowrap">${new Date(o.date).toLocaleString('pt-BR')}</td>
+        <td>${o.items.map(i => escapeHtml(i.nome) + ' × ' + i.qty).join('<br>')}</td>
+        <td class="price">${fmt(o.total)}</td>
+        <td style="white-space:nowrap">${st}</td>
+      </tr>`;
+    }).join('');
+  } catch (e) { /* servidor pode estar reiniciando */ }
+}
+
+/* ---- fluxo de checkout ---- */
+function openAuthPanel(){
+  document.getElementById('login').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+}
+async function transmitOrder(){
+  if (!cart.size) { toast('>> carrinho vazio. escolha algo primeiro.'); return; }
+  if (!serverUp) { toast('>> servidor offline — rode: node server.js'); return; }
+  if (!me) { toast('>> entre ou crie uma conta — é ela que guarda seu acesso'); openAuthPanel(); return; }
+  const prods = getProducts();
+  const items = [...cart].map(([id, q]) => {
+    const p = prods.find(x => x.id === id);
+    return p ? { id: p.id, nome: p.nome, preco: p.preco, qty: q, link: p.link || '' } : null;
+  }).filter(Boolean);
+  try {
+    const r = await api('/api/checkout', { method: 'POST', body: JSON.stringify({ items }) });
+    cart.clear(); saveCart(); renderCart();
+    closeDrawer();
+    showPayment(r);
+    document.getElementById('pagamento').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  } catch (e) { toast('>> ' + e.message); }
+}
+
+function showPayment(r){
+  $('#pagamento').hidden = false;
+  $('#paySuccess').hidden = true;
+  $('#payBox').hidden = false;
+  $('#payCode').textContent = r.code;
+  $('#payTotal').textContent = fmt(r.total);
+  const demo = r.mode === 'demo';
+  $('#payBanner').hidden = !demo;
+  if (demo) $('#payBanner').innerHTML = '>> MODO DEMONSTRAÇÃO — o servidor não tem as chaves da VexoPay (VEXO_CI/VEXO_CS). depois que você configurar, o PIX real aparece aqui. por enquanto, use o botão abaixo para simular.';
+  $('#demoPayBtn').hidden = !demo;
+  if (r.pixImage) {
+    const src = (r.pixImage.startsWith('data:') || r.pixImage.startsWith('http')) ? r.pixImage : 'data:image/png;base64,' + r.pixImage;
+    $('#payQr').innerHTML = `<img src="${src}" alt="QR Code PIX">`;
+  } else if (r.pixCode) {
+    $('#payQr').innerHTML = '<div class="qr-fake">PIX</div>';
+  } else {
+    $('#payQr').innerHTML = '';
+  }
+  $('#payPixCode').value = r.pixCode || '';
+  $('#copyPix').hidden = !r.pixCode;
+  $('#payStatus').classList.remove('ok');
+  $('#payStatusTxt').textContent = 'aguardando pagamento... (atualiza sozinho)';
+  payState = { code: r.code };
+  try { localStorage.setItem('gs_pay', JSON.stringify({ code: r.code, mode: r.mode })); } catch (e) {}
+  stopPayPoll();
+  payPoll = setInterval(pollPay, 3000);
+  pollPay();
+}
+
+function showPaymentRestore(code, mode){
+  $('#pagamento').hidden = false;
+  $('#paySuccess').hidden = true;
+  $('#payBox').hidden = false;
+  $('#payCode').textContent = code;
+  $('#payTotal').textContent = '';
+  $('#payBanner').hidden = mode !== 'demo';
+  $('#demoPayBtn').hidden = mode !== 'demo';
+  $('#payQr').innerHTML = '<div class="qr-fake">RECUPERAR</div>';
+  $('#payPixCode').value = '';
+  $('#copyPix').hidden = true;
+  $('#payStatus').classList.remove('ok');
+  $('#payStatusTxt').textContent = 'retomando pedido... (status ao vivo)';
+  payState = { code };
+  stopPayPoll();
+  payPoll = setInterval(pollPay, 3000);
+  pollPay();
+}
+
+async function pollPay(){
+  if (!payState || !me) return;
+  try {
+    const r = await api('/api/order/' + payState.code);
+    const o = r.order;
+    if (o.status === 'PAID') {
+      stopPayPoll();
+      try { localStorage.removeItem('gs_pay'); } catch (e) {}
+      $('#payStatus').classList.add('ok');
+      $('#payStatusTxt').textContent = 'pagamento confirmado.';
+      setTimeout(() => {
+        $('#payBox').hidden = true;
+        $('#paySuccess').hidden = false;
+        renderAccountOrders();
+        toast('>> pagamento confirmado. acesso liberado.');
+      }, 700);
+    } else if (o.status === 'ERROR') {
+      stopPayPoll();
+      $('#payStatusTxt').textContent = 'houve um erro na cobrança. tente de novo ou chame o canal privado.';
+    }
+  } catch (e) { /* continua tentando */ }
+}
+function stopPayPoll(){ if (payPoll) { clearInterval(payPoll); payPoll = null; } }
+
+function restorePayment(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('gs_pay') || 'null'); } catch (e) {}
+  if (saved && saved.code && me) showPaymentRestore(saved.code, saved.mode);
+}
+
+$('#demoPayBtn').addEventListener('click', async () => {
+  if (!payState) return;
+  try { await api('/api/demo/approve/' + payState.code, { method: 'POST' }); pollPay(); }
+  catch (e) { toast('>> ' + e.message); }
+});
+$('#copyPix').addEventListener('click', () => {
+  const i = $('#payPixCode');
+  i.select(); i.setSelectionRange(0, 99999);
+  try { navigator.clipboard.writeText(i.value); toast('>> copia-e-cola copiado. cole no app do banco.'); }
+  catch (e) { try { document.execCommand('copy'); } catch (e2) {} }
+});
+
+/* mantém as compras atualizadas enquanto a pessoa está logada */
+setInterval(() => { if (me && serverUp && !document.hidden) renderAccountOrders(); }, 8000);
+
+/* ===================================================================== */
+/* MOTOR DE ANIMAÇÕES                                                     */
+/* ===================================================================== */
+const SCRAMBLE_CHARS = '!<>-_\\/[]{}=+*^?#01▓▒░';
+function scramble(el, finalText, dur = 500){
+  if (!el) return;
+  if (reduced) { el.textContent = finalText; return; }
+  const t0 = performance.now();
+  (function frame(now){
+    const p = Math.min(1, (now - t0) / dur);
+    const solid = Math.floor(p * finalText.length);
+    let out = finalText.slice(0, solid);
+    for (let i = solid; i < finalText.length; i++)
+      out += finalText[i] === ' ' ? ' ' : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+    el.textContent = out;
+    if (p < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+function decodeHero(){
+  scramble($('#heroTitle'), $('#heroTitle').dataset.text || $('#heroTitle').textContent, 1100);
+}
+
+/* bursts de glitch aleatórios (título / logo) */
+if (!reduced) {
+  (function burstLoop(){
+    setTimeout(() => {
+      const el = Math.random() < .72 ? $('#heroTitle') : $('#logoEl');
+      el.classList.add('burst');
+      setTimeout(() => el.classList.remove('burst'), 560);
+      burstLoop();
+    }, 5500 + Math.random() * 9000);
+  })();
+  /* a tela inteira sofre um "digital disturbance" de tempos em tempos */
+  (function distLoop(){
+    setTimeout(() => {
+      const d = $('#disturb');
+      d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+      distLoop();
+    }, 10000 + Math.random() * 13000);
+  })();
+}
+
+/* partículas seguindo o cursor */
+(function(){
+  if (reduced || !matchMedia('(pointer: fine)').matches) return;
+  const c = $('#fx'), x = c.getContext('2d');
+  let W, H, ps = [];
+  function size(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  addEventListener('mousemove', e => {
+    if (Math.random() < .45) return;
+    ps.push({
+      x: e.clientX, y: e.clientY,
+      vx: (Math.random() - .5) * 1.8, vy: (Math.random() - .5) * 1.8,
+      l: 1, s: Math.random() < .8 ? 2 : 3,
+      ch: Math.random() < .16 ? SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)] : null
+    });
+    if (ps.length > 160) ps.splice(0, ps.length - 160);
+  });
+  (function loop(){
+    requestAnimationFrame(loop);
+    x.clearRect(0, 0, W, H);
+    ps = ps.filter(p => p.l > 0);
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy; p.l -= .035;
+      x.globalAlpha = Math.max(0, p.l) * .8;
+      x.fillStyle = '#00ff66';
+      if (p.ch) { x.font = '10px monospace'; x.fillText(p.ch, p.x, p.y); }
+      else x.fillRect(p.x, p.y, p.s, p.s);
+    }
+    x.globalAlpha = 1;
+  })();
+})();
+
+/* contadores das stats */
+function runCounter(el){
+  const target = parseInt(el.dataset.count, 10);
+  const suf = el.dataset.suffix || '';
+  if (reduced) { el.textContent = target + suf; return; }
+  const t0 = performance.now(), dur = 1000;
+  (function f(n){
+    const p = Math.min(1, (n - t0) / dur);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suf;
+    if (p < 1) requestAnimationFrame(f);
+  })(t0);
+}
+
+/* reveal on scroll */
+const io = reduced ? null : new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  en.target.classList.add('revealed');
+  if (en.target.classList.contains('stats')) en.target.querySelectorAll('b[data-count]').forEach(runCounter);
+  io.unobserve(en.target);
+}), { threshold: .12 });
+function observeReveals(){
+  if (!io) return;
+  document.querySelectorAll('.reveal:not(.revealed)').forEach(el => {
+    if (el.dataset.obs) return;
+    el.dataset.obs = '1';
+    io.observe(el);
+  });
+}
+(function assignReveals(){
+  const statics = document.querySelectorAll('.sec-head, .sec-sub, .mani .card, .steps .step, #faq details, .auth-box, .ok-box, .pay-box');
+  const byParent = new Map();
+  statics.forEach(el => {
+    el.classList.add('reveal');
+    const k = el.parentElement;
+    const i = (byParent.get(k) || 0) + 1;
+    byParent.set(k, i);
+    el.style.setProperty('--rd', Math.min(i, 8) * 70 + 'ms');
+  });
+})();
+
+/* nome do produto "decompila" no hover */
+grid.addEventListener('mouseover', e => {
+  const h = e.target.closest('.card h3');
+  if (!h || h.dataset.busy) return;
+  h.dataset.busy = '1';
+  scramble(h, h.dataset.orig || (h.dataset.orig = h.textContent), 420);
+  setTimeout(() => { delete h.dataset.busy; }, 550);
+});
+
+/* tilt 3D nos cards */
+if (!reduced && matchMedia('(pointer: fine)').matches) {
+  document.addEventListener('mousemove', e => {
+    const c = e.target.closest('.card');
+    if (!c || c.closest('#view-admin')) return;
+    const r = c.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - .5;
+    const py = (e.clientY - r.top) / r.height - .5;
+    c.style.transform = `translateY(-4px) perspective(700px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
+  });
+  document.addEventListener('mouseout', e => {
+    const c = e.target.closest('.card');
+    if (c && !c.contains(e.relatedTarget)) c.style.transform = '';
+  });
+}
+
+/* scrollspy no nav */
+(function(){
+  const secs = [...document.querySelectorAll('main section[id]')];
+  const links = [...document.querySelectorAll('nav a')];
+  addEventListener('scroll', () => {
+    let cur = '';
+    for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  }, { passive: true });
+})();
+
+/* ---------- init ---------- */
+renderStore();
+renderCart();
+renderProdRows();
+fillSettingsForm();
+fillIconSelect($('#fIcone'), 'book');
+(async () => {
+  await checkServer();
+  try {
+    const r = await api('/api/me');
+    if (r.user) { me = r.user; renderAuth(); restorePayment(); }
+  } catch (e) {}
+  observeReveals();
+  route();
+})();
+</script>
+</body>
+</html>
